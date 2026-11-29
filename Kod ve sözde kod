@@ -1,0 +1,189 @@
+SÖZDE KOD SONRASI KODLAMA
+
+SÖZDE KOD:
+Görüntüyü oku
+
+Her piksel için:
+    Yeni piksel = Eski piksel / 4
+
+Yeni görüntüyü kaydet
+Görüntüyü oku
+
+Görüntüyü 4 eşit parçaya böl
+
+4 thread oluştur
+
+Her thread için:
+    Kendisine verilen parçadaki pikselleri dolaş
+    Piksel değerine parlaklık değeri ekle
+    Değer 255'i geçerse 255 yap
+
+Threadlerin bitmesini bekle
+
+Sonuç görüntüsünü kaydet
+Başlangıç zamanını al
+
+Görüntüyü 1 thread ile işle
+
+Bitiş zamanını al
+1 thread süresini hesapla
+
+Başlangıç zamanını al
+Görüntüyü 4 thread ile işle
+
+Bitiş zamanını al
+4 thread süresini hesapla
+
+İki süreyi karşılaştır
+
+256 elemanlı histogram oluştur
+Tüm elemanları sıfırla
+
+Görüntüdeki her piksel için:
+    Piksel değerini bul
+    Histogram[piksel değeri] değerini 1 artır
+
+Histogramı göster
+
+4 ayrı histogram oluştur
+Hepsini sıfırla
+
+Görüntüyü 4 parçaya böl
+
+Her thread için:
+    Kendi parçasındaki pikselleri dolaş
+    İlgili histogram değerini arttır
+
+Threadlerin bitmesini bekle
+
+4 histogramı birleştir
+
+Son histogramı göster
+
+Görüntüyü oku
+
+Birinci işlem:
+    Her pikseli 0.75 ile çarp
+
+İkinci işlem:
+    Her pikseli 0.75 ile çarp
+    Sonuca 20 ekle
+
+Değerleri 0-255 aralığında tut
+
+İki sonucu karşılaştır
+
+
+
+KOD:
+
+#include <iostream>
+#include <thread>
+#include <chrono>
+using namespace std;
+
+const int H = 8, W = 8;
+
+int img[H][W];
+int sonuc[H][W];
+
+for(int i=0; i<H; i++)
+{
+    for(int j=0; j<W; j++)
+    {
+        sonuc[i][j] = img[i][j] / 4;
+    }
+}
+sonuc[i][j] = img[i][j] + 20;
+
+if(sonuc[i][j] > 255)
+    sonuc[i][j] = 255;
+
+if(sonuc[i][j] < 0)
+    sonuc[i][j] = 0;
+
+{
+    for(int i=basla; i<bitir; i++)
+    {
+        for(int j=0; j<W; j++)
+        {
+            sonuc[i][j] = img[i][j] + fark;
+        }
+    }
+}
+thread t1(parlaklik, 0, H/4, 20);
+thread t2(parlaklik, H/4, H/2, 40);
+thread t3(parlaklik, H/2, 3*H/4, -20);
+thread t4(parlaklik, 3*H/4, H, -40);
+
+t1.join();
+t2.join();
+t3.join();
+t4.join();
+
+auto basla = chrono::high_resolution_clock::now();
+
+auto bitir = chrono::high_resolution_clock::now();
+
+double sure =
+chrono::duration<double, milli>(bitir-basla).count();
+
+cout << sure;
+
+int hist[256] = {0};
+
+for(int i=0; i<H; i++)
+{
+    for(int j=0; j<W; j++)
+    {
+        hist[img[i][j]]++;
+    }
+}
+int hist4[4][256] = {0};
+void hesapla(int basla, int bitir, int id)
+{
+    for(int i=basla; i<bitir; i++)
+    {
+        for(int j=0; j<W; j++)
+        {
+            hist4[id][img[i][j]]++;
+        }
+    }
+}
+thread t1(hesapla, 0, H/4, 0);
+thread t2(hesapla, H/4, H/2, 1);
+thread t3(hesapla, H/2, 3*H/4, 2);
+thread t4(hesapla, 3*H/4, H, 3);
+
+t1.join();
+t2.join();
+t3.join();
+t4.join();
+
+int anaHist[256] = {0};
+
+for(int i=0; i<256; i++)
+{
+    for(int j=0; j<4; j++)
+    {
+        anaHist[i] += hist4[j][i];
+    }
+}
+sonuc1[i][j] = img[i][j] * 0.75;
+
+sonuc2[i][j] = img[i][j] * 0.75 + 20;
+return 0;
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
